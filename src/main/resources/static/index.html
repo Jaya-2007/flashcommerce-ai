@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashCommerce.in — Online Shopping with AI &amp; Flash Deals</title>
+  <style>
+    :root {
+      --nav-bg: #131921; --subnav-bg: #232f3e; --page-bg: #eaeded; --card-bg: #ffffff;
+      --text: #0f1111; --muted: #565959; --border: #d5d9d9; --orange: #ff9900;
+      --yellow: #ffd814; --yellow-hover: #f7ca00; --buy-orange: #ffa41c; --buy-hover: #fa8900;
+      --red: #cc0c39; --teal: #007185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--page-bg); color: var(--text); min-height: 100vh; }
+
+    header { background: var(--nav-bg); color: #fff; position: sticky; top: 0; z-index: 40; }
+    .nav-main { max-width: 1440px; margin: 0 auto; padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .nav-box { border: 1px solid transparent; padding: 6px 9px; border-radius: 3px; cursor: pointer; color: #fff; text-decoration: none; }
+    .nav-box:hover { border-color: #fff; }
+    .logo-text { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+    .logo-text span { color: var(--orange); }
+    .nav-small { font-size: 11px; color: #ccc; display: block; line-height: 1.1; }
+    .nav-bold { font-size: 13px; font-weight: 700; display: block; }
+    .deliver-select { background: transparent; color: #fff; border: none; font-weight: 700; font-size: 13px; cursor: pointer; outline: none; }
+    .deliver-select option { color: #111; }
+
+    .search-bar { flex: 1; min-width: 260px; display: flex; border-radius: 6px; overflow: hidden; height: 40px; }
+    .search-cat { background: #e6e6e6; color: #555; border: none; padding: 0 10px; font-size: 12px; border-right: 1px solid #cdcdcd; cursor: pointer; }
+    .search-bar input { flex: 1; border: none; padding: 0 14px; font-size: 14px; outline: none; color: #111; }
+    .search-bar button { background: #febd69; border: none; padding: 0 16px; font-size: 16px; font-weight: 800; cursor: pointer; color: #111; }
+    .search-bar button:hover { background: #f3a847; }
+
+    .cart-box { display: flex; align-items: flex-end; gap: 4px; position: relative; }
+    .cart-count { position: absolute; top: 2px; left: 19px; color: var(--orange); font-weight: 900; font-size: 15px; }
+
+    .subnav { background: var(--subnav-bg); color: #fff; padding: 6px 18px; font-size: 13px; }
+    .subnav-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .cat-btn { background: transparent; color: #fff; border: 1px solid transparent; padding: 5px 10px; border-radius: 3px; font-size: 13px; cursor: pointer; }
+    .cat-btn:hover, .cat-btn.active { border-color: #fff; font-weight: 700; }
+    .tech-pill { background: #37475a; padding: 3px 8px; border-radius: 4px; color: #ffd814; font-size: 11px; font-weight: 600; }
+
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 70; }
+    .left-drawer { position: fixed; top: 0; left: -360px; width: 340px; max-width: 85vw; height: 100vh; background: #fff; color: #111; z-index: 80; overflow-y: auto; transition: left 0.25s ease; }
+    .left-drawer.open { left: 0; }
+    .drawer-header { background: var(--subnav-bg); color: #fff; padding: 14px 24px; font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-sec { padding: 14px 0; border-bottom: 1px solid #d5d9d9; }
+    .drawer-sec h4 { padding: 6px 24px; font-size: 16px; font-weight: 800; color: #111; }
+    .drawer-item { display: flex; justify-content: space-between; padding: 11px 24px; font-size: 14px; color: #111; cursor: pointer; }
+    .drawer-item:hover { background: #eaeded; }
+
+    .cart-drawer { position: fixed; top: 0; right: -440px; width: 420px; max-width: 92vw; height: 100vh; background: #fff; color: #111; z-index: 80; display: flex; flex-direction: column; box-shadow: -8px 0 25px rgba(0,0,0,0.3); transition: right 0.25s ease; }
+    .cart-drawer.open { right: 0; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 16px; }
+    .cart-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; align-items: center; }
+    .cart-row img { width: 64px; height: 64px; object-fit: contain; border: 1px solid #eee; border-radius: 4px; padding: 4px; }
+    .qty-btn { background: #f0f2f2; border: 1px solid #d5d9d9; width: 26px; height: 26px; border-radius: 4px; font-weight: 800; cursor: pointer; }
+    .cart-footer { padding: 18px; background: #f7fafa; border-top: 1px solid #d5d9d9; }
+
+    .hero { max-width: 1440px; margin: 14px auto 0; padding: 0 18px; }
+    .hero-card { background: linear-gradient(120deg, #131921 0%, #232f3e 65%, #37475a 100%); color: #fff; border-radius: 8px; padding: 18px 24px; }
+    .demo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .demo-chip { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 5px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .demo-chip:hover { background: var(--orange); color: #111; font-weight: 700; }
+    .intent-strip { display: none; margin-top: 10px; background: #fff8e6; border: 1px solid #f59e0b; color: #78350f; padding: 9px 14px; border-radius: 6px; font-family: Consolas, monospace; font-size: 12px; }
+
+    main { max-width: 1440px; margin: 16px auto 60px; padding: 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+    .img-wrap { position: relative; width: 100%; height: 210px; background: #fff; border-bottom: 1px solid #eee; overflow: hidden; }
+    .deal-badge { position: absolute; top: 10px; left: 10px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 3px; z-index: 2; }
+    .cat-tag { position: absolute; bottom: 8px; right: 8px; background: rgba(19,25,33,0.8); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; }
+
+    .card-body { padding: 14px 16px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .prod-name { font-size: 15px; font-weight: 700; margin-bottom: 5px; line-height: 1.35; }
+    .rating-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 6px; }
+    .stars { color: #ffa41c; font-size: 14px; }
+    .rev-link { color: var(--teal); cursor: pointer; font-weight: 600; }
+    .rev-link:hover { text-decoration: underline; color: #c7511f; }
+    .price-main { font-size: 23px; font-weight: 800; }
+    .price-main sup { font-size: 12px; }
+    .mrp { font-size: 12px; color: var(--muted); text-decoration: line-through; margin-left: 5px; }
+    .discount-txt { font-size: 12px; color: var(--red); font-weight: 700; margin-left: 4px; }
+    .stock-line { font-size: 12px; font-weight: 700; margin: 8px 0 10px; display: flex; justify-content: space-between; }
+    .ver-pill { font-family: Consolas, monospace; font-size: 11px; background: #f0f2f2; border: 1px solid #d5d9d9; padding: 1px 6px; border-radius: 4px; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-cart { background: var(--yellow); border: 1px solid #fcd200; border-radius: 20px; padding: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-cart:hover:not(:disabled) { background: var(--yellow-hover); }
+    .btn-buy { background: var(--buy-orange); border: 1px solid #ff8f00; border-radius: 20px; padding: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-buy:hover:not(:disabled) { background: var(--buy-hover); }
+    .btn-cart:disabled, .btn-buy:disabled { background: #e7e9ec; border-color: #adb1b8; color: #767676; cursor: not-allowed; }
+    .btn-bot { margin-top: 8px; width: 100%; background: #fff5f5; border: 1px dashed var(--red); color: var(--red); border-radius: 6px; padding: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: #fff; border-radius: 10px; max-width: 480px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    .pay-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #d5d9d9; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .pay-option:hover { border-color: var(--orange); background: #fffaf0; }
+    .orders-box { display: none; margin-top: 26px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .order-row { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 14px 8px; border-bottom: 1px solid #eee; font-size: 13px; }
+    .toast { display: none; position: fixed; bottom: 22px; right: 22px; z-index: 100; max-width: 440px; padding: 14px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .toast.ok { background: #067d62; color: #fff; }
+    .toast.err { background: var(--red); color: #fff; }
+    .qr-box { display: none; text-align: center; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 14px; margin: 12px 0; }
+    .card-inputs { display: none; gap: 8px; flex-direction: column; margin: 12px 0; }
+    .card-inputs input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-main">
+      <a href="#" class="nav-box" onclick="loadAllProducts(); return false;">
+        <span class="logo-text">flashcommerce<span>.in</span></span>
+      </a>
+
+      <div class="nav-box">
+        <span class="nav-small">Delivering to</span>
+        <select id="citySelect" class="deliver-select">
+          <option value="Hyderabad">Hyderabad 500001</option>
+          <option value="Bengaluru">Bengaluru 560001</option>
+          <option value="Mumbai">Mumbai 400001</option>
+          <option value="Delhi">Delhi 110001</option>
+          <option value="Pune">Pune 411001</option>
+          <option value="Chennai">Chennai 600001</option>
+          <option value="Kolkata">Kolkata 700001</option>
+        </select>
+      </div>
+
+      <div class="search-bar">
+        <select class="search-cat" onchange="filterCategory(this.value)">
+          <option value="ALL">All</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Footwear">Footwear</option>
+          <option value="Bags">Bags</option>
+        </select>
+        <input id="aiQuery" type="text" placeholder="Search FlashCommerce.in with AI (e.g., 'running shoes under 3000')..." onkeydown="if(event.key==='Enter') runAiSearch()" />
+        <button onclick="runAiSearch()">🔍</button>
+      </div>
+
+      <div class="nav-box" onclick="openSignIn()">
+        <span class="nav-small" id="navGreeting">Hello, sign in</span>
+        <span class="nav-bold">Account &amp; Lists ▾</span>
+      </div>
+
+      <div class="nav-box" onclick="toggleOrders()">
+        <span class="nav-small">Returns</span>
+        <span class="nav-bold">&amp; Orders (<span id="orderCount">0</span>)</span>
+      </div>
+
+      <div class="nav-box cart-box" onclick="toggleCart(true)">
+        <span class="cart-count" id="cartCount">0</span>
+        <span style="font-size:26px;">🛒</span>
+        <span class="nav-bold">Cart</span>
+      </div>
+    </div>
+
+    <div class="subnav">
+      <div class="subnav-inner">
+        <div class="cat-links">
+          <button class="cat-btn" onclick="toggleLeftMenu(true)">☰ All</button>
+          <button class="cat-btn active" onclick="filterCategory('ALL', this)">Today's Deals</button>
+          <button class="cat-btn" onclick="filterCategory('FLASH', this)">⚡ Flash Sale</button>
+          <button class="cat-btn" onclick="filterCategory('Electronics', this)">Electronics</button>
+          <button class="cat-btn" onclick="filterCategory('Footwear', this)">Footwear</button>
+          <button class="cat-btn" onclick="filterCategory('Bags', this)">Bags &amp; Luggage</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tech-pill">🔒 @Version Lock</span>
+          <span class="tech-pill">🛡️ Rate Limit 5/10s</span>
+          <span class="tech-pill">🚚 Dijkstra Logistics</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="backdrop" class="drawer-backdrop" onclick="closeDrawers()"></div>
+
+  <aside id="leftDrawer" class="left-drawer">
+    <div class="drawer-header">
+      <span id="drawerUser" onclick="closeDrawers(); openSignIn();" style="cursor:pointer;">👤 Hello, sign in</span>
+      <span onclick="closeDrawers()" style="cursor:pointer;font-size:24px;">&times;</span>
+    </div>
+    <div class="drawer-sec">
+      <h4>Trending</h4>
+      <div class="drawer-item" onclick="closeDrawers(); filterCategory('FLASH')"><span>⚡ Lightning Flash Deals</span><span>›</span></div>
+      <div class="drawer-item" onclick="closeDrawers(); loadAllProducts()"><span>🔥 Bestsellers</span><span>›</span></div>
+    </div>
+    <div class="drawer-sec">
+      <h4>Shop by Category</h4>
+      <div class="drawer-item" onclick="closeDrawers(); filterCategory('Electronics')"><span>Mobiles, Computers &amp; Audio</span><span>›</span></div>
+      <div class="drawer-item" onclick="closeDrawers(); filterCategory('Footwear')"><span>Men's &amp; Women's Footwear</span><span>›</span></div>
+      <div class="drawer-item" onclick="closeDrawers(); filterCategory('Bags')"><span>Backpacks &amp; Travel Gear</span><span>›</span></div>
+    </div>
+    <div class="drawer-sec">
+      <h4>Help &amp; Settings</h4>
+      <div class="drawer-item" onclick="closeDrawers(); toggleOrders()"><span>Your Orders &amp; Returns</span><span>›</span></div>
+      <div class="drawer-item" onclick="closeDrawers(); openSignIn()"><span>Sign In / Switch User ID</span><span>›</span></div>
+    </div>
+  </aside>
+
+  <aside id="cartDrawer" class="cart-drawer">
+    <div class="drawer-header">
+      <span>🛒 Shopping Cart</span>
+      <span onclick="closeDrawers()" style="cursor:pointer;font-size:24px;">&times;</span>
+    </div>
+    <div id="cartItemsList" class="cart-items"></div>
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-bottom:12px;">
+        <span>Subtotal:</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button class="btn-cart" style="width:100%;padding:11px;font-size:14px;" onclick="openPaymentModal()">
+        Proceed to Buy &amp; Pay
+      </button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <section class="hero">
+    <div class="hero-card">
+      <h2 style="font-size:20px;font-weight:800;">⚡ Great Flash Sale — Zero-Oversell Concurrency &amp; AI Search</h2>
+      <div class="demo-chips">
+        <button class="demo-chip" onclick="quickSearch('running shoes under 3000 for flat feet')">👟 "running shoes under 3000"</button>
+        <button class="demo-chip" onclick="quickSearch('noise cancelling wireless headphones')">🎧 "noise cancelling headphones"</button>
+        <button class="demo-chip" onclick="quickSearch('waterproof laptop backpack under 2000')">🎒 "laptop backpack under 2000"</button>
+      </div>
+    </div>
+    <div id="intentBadge" class="intent-strip"></div>
+  </section>
+
+  <main>
+    <div id="productGrid" class="grid"></div>
+
+    <section id="ordersSection" class="orders-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #d5d9d9;padding-bottom:12px;margin-bottom:14px;">
+        <h3 style="font-size:20px;font-weight:800;">Your Orders &amp; Live Return Tracker</h3>
+        <div style="display:flex;gap:8px;">
+          <button id="tabAllOrders" class="btn-cart" onclick="setOrderTab('ALL')">All Orders</button>
+          <button id="tabOrdered" class="btn-cart" style="background:#f0f2f2;border-color:#d5d9d9;" onclick="setOrderTab('CONFIRMED')">📦 Ordered Items</button>
+          <button id="tabReturned" class="btn-cart" style="background:#f0f2f2;border-color:#d5d9d9;" onclick="setOrderTab('RETURNED')">↩️ Return Requests</button>
+        </div>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+  </main>
+
+  <div id="signInModal" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-card">
+      <h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Sign in to FlashCommerce</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="userNameInput" type="text" placeholder="Your Name (e.g., Jayalaxmi)" style="padding:10px;border:1px solid #ccc;border-radius:6px;" />
+        <input id="userIdInput" type="number" value="101" placeholder="User ID (for Rate Limiter)" style="padding:10px;border:1px solid #ccc;border-radius:6px;" />
+        <button class="btn-cart" style="padding:10px;font-size:14px;" onclick="saveSignIn()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:19px;font-weight:800;">Select a Payment Method</h3>
+        <span onclick="document.getElementById('paymentModal').style.display='none'" style="cursor:pointer;font-size:24px;">&times;</span>
+      </div>
+      <p style="font-size:13px;color:#555;margin-bottom:12px;">Amount Payable: <strong id="payAmountText" style="color:#b12704;font-size:16px;">₹0</strong></p>
+
+      <label class="pay-option" onclick="selectPayMode('UPI')">
+        <input type="radio" name="payMode" checked /> <span>📱 Scan &amp; Pay via UPI QR Code (Instant)</span>
+      </label>
+      <div id="upiQrBox" class="qr-box" style="display:block;">
+        <p style="font-size:12px;font-weight:700;margin-bottom:8px;">Scan with GPay / PhonePe / Paytm</p>
+        <div id="qrCanvasContainer" style="display:flex;justify-content:center;"></div>
+        <p id="upiUriText" style="font-size:11px;color:#475569;margin-top:8px;font-family:Consolas,monospace;"></p>
+      </div>
+
+      <label class="pay-option" onclick="selectPayMode('CARD')">
+        <input type="radio" name="payMode" /> <span>💳 Credit / Debit Card</span>
+      </label>
+      <div id="cardInputsBox" class="card-inputs">
+        <input type="text" placeholder="Card Number (e.g., 4532 •••• •••• 8891)" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" placeholder="MM/YY" />
+          <input type="password" placeholder="CVV" />
+        </div>
+      </div>
+
+      <label class="pay-option" onclick="selectPayMode('COD')">
+        <input type="radio" name="payMode" /> <span>💵 Cash on Delivery (COD)</span>
+      </label>
+
+      <button class="btn-buy" style="width:100%;padding:11px;font-size:14px;margin-top:10px;" onclick="confirmAndPlaceOrders()">
+        ✅ Confirm Payment &amp; Place Order
+      </button>
+    </div>
+  </div>
+
+  <div id="summaryModal" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="modalTitle" style="font-size:17px;font-weight:800;">AI Review Summary</h3>
+        <span onclick="document.getElementById('summaryModal').style.display='none'" style="cursor:pointer;font-size:24px;">&times;</span>
+      </div>
+      <div id="modalCacheBadge" style="display:inline-block;background:#e6f4ea;color:#137333;font-size:11px;font-weight:700;padding:3px 9px;border-radius:4px;margin:8px 0;"></div>
+      <p id="modalBody" style="font-size:14px;white-space:pre-line;line-height:1.6;"></p>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let cachedProducts = [];
+    let cachedOrders = [];
+    let currentOrderTab = 'ALL';
+    let photoCatalog = {};
+    let cart = [];
+    let pendingCheckoutItems = [];
+
+    async function loadRealProductPhotos() {
+      if (Object.keys(photoCatalog).length > 0) return;
+      try {
+        const res = await fetch(['https:/', 'dummyjson.com', 'products?limit=100'].join('/'));
+        const data = await res.json();
+        const list = data.products || [];
+        const findImg = (fn) => list.find(fn)?.thumbnail || '';
+        photoCatalog = {
+          headphone: findImg(i => /headphone|earphone|airpod|speaker/i.test(i.title + i.category)),
+          laptop: findImg(i => i.category === 'laptops'),
+          shoe: findImg(i => /shoes/i.test(i.category)),
+          phone: findImg(i => i.category === 'smartphones'),
+          watch: findImg(i => /watches/i.test(i.category)),
+          bag: findImg(i => /bags|luggage/i.test(i.category)),
+          shirt: findImg(i => /shirts|tops/i.test(i.category)),
+          kitchen: findImg(i => /kitchen/i.test(i.category)),
+          fitness: findImg(i => /sports/i.test(i.category)),
+          accessory: findImg(i => /mobile-accessories/i.test(i.category)),
+          fallback: list[0]?.thumbnail || ''
+        };
+      } catch (e) {}
+    }
+
+    function getProductUrl(p) {
+      const text = (p.name + ' ' + p.category + ' ' + (p.tags || '')).toLowerCase();
+      let url = photoCatalog.fallback;
+      if (/headphone|earbud|audio|speaker/.test(text)) url = photoCatalog.headphone || url;
+      else if (/macbook|laptop/.test(text)) url = photoCatalog.laptop || url;
+      else if (/shoe|running|sneaker/.test(text)) url = photoCatalog.shoe || url;
+      else if (/phone|iphone|galaxy|oneplus|5g/.test(text)) url = photoCatalog.phone || url;
+      else if (/watch|smartwatch/.test(text)) url = photoCatalog.watch || url;
+      else if (/backpack|bag|luggage/.test(text)) url = photoCatalog.bag || url;
+      else if (/shirt|jacket|apparel|hoodie/.test(text)) url = photoCatalog.shirt || url;
+      else if (/bottle|flask|coffee|kitchen/.test(text)) url = photoCatalog.kitchen || url;
+      else if (/yoga|fitness|dumbbell/.test(text)) url = photoCatalog.fitness || url;
+      else if (/keyboard|mouse|charger|cable/.test(text)) url = photoCatalog.accessory || url;
+      return url;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast ${isError ? 'err' : 'ok'}`;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = 'none', 4500);
+    }
+
+    function toggleLeftMenu(open) {
+      document.getElementById('backdrop').style.display = open ? 'block' : 'none';
+      document.getElementById('leftDrawer').classList.toggle('open', open);
+    }
+
+    function toggleCart(open) {
+      document.getElementById('backdrop').style.display = open ? 'block' : 'none';
+      document.getElementById('cartDrawer').classList.toggle('open', open);
+      renderCart();
+    }
+
+    function closeDrawers() {
+      document.getElementById('backdrop').style.display = 'none';
+      document.getElementById('leftDrawer').classList.remove('open');
+      document.getElementById('cartDrawer').classList.remove('open');
+    }
+
+    function openSignIn() { document.getElementById('signInModal').style.display = 'flex'; }
+    function saveSignIn() {
+      const name = document.getElementById('userNameInput').value.trim() || 'Guest';
+      document.getElementById('navGreeting').textContent = `Hello, ${name}`;
+      document.getElementById('drawerUser').textContent = `👤 Hello, ${name}`;
+      document.getElementById('signInModal').style.display = 'none';
+      showToast(`👋 Signed in as ${name} (User ID: ${document.getElementById('userIdInput').value})`);
+    }
+
+    function addToCart(productId) {
+      const prod = cachedProducts.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = cart.find(c => c.product.id === productId);
+      if (existing) {
+        if (existing.qty < prod.stock) existing.qty++;
+      } else {
+        cart.push({ product: prod, qty: 1 });
+      }
+      updateCartBadge();
+      showToast(`🛒 Added "${prod.name}" to Cart`);
+    }
+
+    function changeQty(productId, delta) {
+      const idx = cart.findIndex(c => c.product.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      document.getElementById('cartCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItemsList');
+      const total = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+      document.getElementById('cartTotal').textContent = `₹${total.toLocaleString('en-IN')}`;
+      if (!cart.length) {
+        list.innerHTML = `<p style="color:#555;text-align:center;margin-top:40px;">Your FlashCommerce Cart is empty.</p>`;
+        return;
+      }
+      list.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <img src="${getProductUrl(item.product)}" alt="${item.product.name}" />
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;">${item.product.name}</div>
+            <div style="font-size:14px;font-weight:800;color:#b12704;margin:4px 0;">₹${item.product.price.toLocaleString('en-IN')}</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="qty-btn" onclick="changeQty(${item.product.id}, -1)">-</button>
+              <span style="font-weight:700;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.product.id}, 1)">+</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderDynamicQr(amount) {
+      const upiStr = `upi://pay?pa=flashcommerce@upi&pn=FlashCommerceAI&am=${amount}&cu=INR`;
+      document.getElementById('upiUriText').textContent = upiStr;
+      let hash = 0;
+      for (let i = 0; i < upiStr.length; i++) hash = ((hash << 5) - hash + upiStr.charCodeAt(i)) | 0;
+      const size = 21, cell = 7;
+      let rects = '';
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let dark = false;
+          if (isFinder(r, c)) {
+            const lr = r >= size - 7 ? r - (size - 7) : r;
+            const lc = c >= size - 7 ? c - (size - 7) : c;
+            dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            dark = (((r * 31 + c * 17 + hash) ^ (r * c)) & 3) === 0;
+          }
+          if (dark) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0f172a"/>`;
+        }
+      }
+      document.getElementById('qrCanvasContainer').innerHTML =
+        `<svg width="${size * cell}" height="${size * cell}" style="background:#fff;padding:8px;border:1px solid #cbd5e1;border-radius:6px;">${rects}</svg>`;
+    }
+
+    function openPaymentModal(singleProductId = null) {
+      closeDrawers();
+      if (singleProductId) {
+        const prod = cachedProducts.find(p => p.id === singleProductId);
+        if (!prod || prod.stock <= 0) return;
+        pendingCheckoutItems = [{ product: prod, qty: 1 }];
+      } else {
+        if (!cart.length) return showToast('Your cart is empty!', true);
+        pendingCheckoutItems = [...cart];
+      }
+      const total = pendingCheckoutItems.reduce((s, i) => s + i.product.price * i.qty, 0);
+      document.getElementById('payAmountText').textContent = `₹${total.toLocaleString('en-IN')}`;
+      renderDynamicQr(total);
+      selectPayMode('UPI');
+      document.getElementById('paymentModal').style.display = 'flex';
+    }
+
+    function selectPayMode(mode) {
+      document.getElementById('upiQrBox').style.display = mode === 'UPI' ? 'block' : 'none';
+      document.getElementById('cardInputsBox').style.display = mode === 'CARD' ? 'flex' : 'none';
+    }
+
+    async function confirmAndPlaceOrders() {
+      const userId = Number(document.getElementById('userIdInput').value || 101);
+      const city = document.getElementById('citySelect').value;
+      document.getElementById('paymentModal').style.display = 'none';
+
+      let lastOrder = null;
+      for (const item of pendingCheckoutItems) {
+        const res = await fetch(`${API}/orders/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, productId: item.product.id, quantity: item.qty, city })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(`🛡️ HTTP ${res.status}: ${data.error}`, true);
+          loadAllProducts();
+          return;
+        }
+        lastOrder = data;
+      }
+      cart = [];
+      updateCartBadge();
+      showToast(`✅ Payment Verified! Order #${lastOrder.id} dispatched from ${lastOrder.assignedWarehouse} (${lastOrder.estimatedDeliveryDays}d SLA).`);
+      loadAllProducts();
+    }
+
+        async function loadAllProducts() {
+      document.getElementById('intentBadge').style.display = 'none';
+      document.getElementById('aiQuery').value = '';
+      await loadRealProductPhotos();
+      const res = await fetch(`${API}/products`);
+      cachedProducts = await res.json();
+      renderProducts(cachedProducts);
+      refreshOrders(false);
+    }
+
+    function filterCategory(cat, btn) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (cat === 'ALL') return renderProducts(cachedProducts);
+      if (cat === 'FLASH') return renderProducts(cachedProducts.filter(p => p.flashSale));
+      renderProducts(cachedProducts.filter(p => p.category.toLowerCase() === cat.toLowerCase()));
+    }
+
+    function quickSearch(q) { document.getElementById('aiQuery').value = q; runAiSearch(); }
+
+    async function runAiSearch() {
+        const query = document.getElementById('aiQuery').value.trim();
+        if (!query) return loadAllProducts();
+        const res = await fetch(`${API}/products/ai-search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        document.getElementById('intentBadge').style.display = 'none';
+        renderProducts(data.results);
+      }
+
+
+    function renderProducts(products) {
+      const grid = document.getElementById('productGrid');
+      if (!products.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:40px;background:#fff;border-radius:8px;">No products matched. Click Today's Deals to reset.</p>`;
+        return;
+      }
+      grid.innerHTML = products.map(p => {
+        const mrp = Math.round(p.price * 1.28);
+        const discount = Math.round(((mrp - p.price) / mrp) * 100);
+        const safeName = p.name.replace(/'/g, "\\'");
+        const stockText = p.stock > 0 ? `In stock (${p.stock} left)` : 'Out of stock';
+        const stockColor = p.stock > 0 ? '#007600' : '#b12704';
+        const disabledAttr = p.stock <= 0 ? 'disabled' : '';
+        const dealBadge = p.flashSale ? '<span class="deal-badge">⚡ Limited Time Deal</span>' : '';
+        const botBtn = (p.flashSale && p.stock > 0)
+          ? `<button class="btn-bot" onclick="simulateBotAttack(${p.id})">🔥 Simulate 8-Bot Rush (Test 429 &amp; Lock)</button>`
+          : '';
+
+        return `
+        <div class="card">
+          <div class="img-wrap">
+            <img src="${getProductUrl(p)}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;padding:12px;" />
+            ${dealBadge}
+            <span class="cat-tag">${p.category}</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="prod-name">${p.name}</div>
+              <div class="rating-row">
+                <span class="stars">★★★★☆</span>
+                <span class="rev-link" onclick="viewSummary(${p.id}, '${safeName}')">🤖 AI Review Summary</span>
+              </div>
+              <div class="price-main"><sup>₹</sup>${p.price.toLocaleString('en-IN')}<span class="mrp">₹${mrp.toLocaleString('en-IN')}</span><span class="discount-txt">(${discount}% off)</span></div>
+              <div class="stock-line">
+                <span style="color:${stockColor};">${stockText}</span>
+                <span class="ver-pill">DB v${p.version}</span>
+              </div>
+            </div>
+            <div>
+              <div class="actions">
+                <button class="btn-cart" onclick="addToCart(${p.id})" ${disabledAttr}>Add to Cart</button>
+                <button class="btn-buy" onclick="openPaymentModal(${p.id})" ${disabledAttr}>Buy Now</button>
+              </div>
+              ${botBtn}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function simulateBotAttack(productId) {
+      const userId = Number(document.getElementById('userIdInput').value || 101);
+      const city = document.getElementById('citySelect').value;
+      let ok = 0, blocked = 0;
+      const batch = Array.from({ length: 8 }, () =>
+        fetch(`${API}/orders/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, productId, quantity: 1, city })
+        }).then(r => { if (r.ok) ok++; else blocked++; })
+      );
+      await Promise.all(batch);
+      showToast(`🔥 8-Bot Flash Rush: ${ok} Confirmed | ${blocked} Blocked by Rate Limiter / Lock!`, blocked > 0);
+      loadAllProducts();
+    }
+
+    async function viewSummary(productId, name) {
+      document.getElementById('modalTitle').textContent = `AI Summary: ${name}`;
+      document.getElementById('modalBody').textContent = 'Analyzing reviews...';
+      document.getElementById('summaryModal').style.display = 'flex';
+      const res = await fetch(`${API}/products/${productId}/summary`);
+      const data = await res.json();
+      document.getElementById('modalCacheBadge').textContent = data.cached ? '⚡ Served from Cache (<5ms)' : '✨ Generated Fresh by AI';
+      document.getElementById('modalBody').textContent = data.summary;
+    }
+
+    function setOrderTab(tab) {
+      currentOrderTab = tab;
+      ['tabAllOrders', 'tabOrdered', 'tabReturned'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.style.background = '#f0f2f2'; el.style.borderColor = '#d5d9d9'; }
+      });
+      const activeId = tab === 'ALL' ? 'tabAllOrders' : (tab === 'CONFIRMED' ? 'tabOrdered' : 'tabReturned');
+      const activeEl = document.getElementById(activeId);
+      if (activeEl) { activeEl.style.background = '#ffd814'; activeEl.style.borderColor = '#fcd200'; }
+      renderOrdersList();
+    }
+
+    async function advanceReturn(orderId) {
+      const res = await fetch(`${API}/orders/${orderId}/return/advance`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        const msgMap = {
+          RETURN_REQUESTED: '📝 Return Request Submitted! Waiting for seller approval.',
+          RETURN_ACCEPTED: '✅ Return Accepted! Assigning nearest delivery partner.',
+          PICKUP_READY: '🛵 Delivery Partner Rahul K. is ready for pickup today!',
+          RETURNED: '💰 Item Picked Up & Refunded! Stock restored in MySQL.'
+        };
+        showToast(msgMap[data.status] || 'Return status updated.');
+        await loadAllProducts();
+        setOrderTab('RETURNED');
+      } else {
+        showToast(`⚠️ ${data.error || 'Unable to update return'}`, true);
+      }
+    }
+
+    function buildReturnStepper(status) {
+      const stages = [
+        { key: 'RETURN_REQUESTED', label: '1. Return Requested', sub: 'Request submitted' },
+        { key: 'RETURN_ACCEPTED',  label: '2. Return Accepted',  sub: 'Approved by seller' },
+        { key: 'PICKUP_READY',     label: '3. Pickup Scheduled', sub: 'Agent ready for pickup' },
+        { key: 'RETURNED',         label: '4. Picked Up & Refunded', sub: 'Stock restored' }
+      ];
+      const idx = stages.findIndex(s => s.key === status);
+      const boxes = stages.map((s, i) => {
+        const done = i <= idx;
+        const bg = done ? '#dcfce7' : '#f1f5f9';
+        const bd = done ? '#16a34a' : '#cbd5e1';
+        const tc = done ? '#15803d' : '#64748b';
+        const sc = done ? '#166534' : '#94a3b8';
+        return `<div style="padding:6px;border-radius:6px;background:${bg};border:1px solid ${bd};">
+          <div style="font-size:11px;font-weight:800;color:${tc};">${done ? '✔ ' : ''}${s.label}</div>
+          <div style="font-size:10px;color:${sc};margin-top:2px;">${s.sub}</div>
+        </div>`;
+      }).join('');
+      return `<div style="margin-top:12px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;width:100%;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;">${boxes}</div>
+      </div>`;
+    }
+
+    function renderOrdersList() {
+      const listEl = document.getElementById('ordersList');
+      const filtered = cachedOrders.filter(o => {
+        const st = (o.status || 'CONFIRMED').toUpperCase();
+        if (currentOrderTab === 'ALL') return true;
+        if (currentOrderTab === 'CONFIRMED') return st === 'CONFIRMED';
+        return st !== 'CONFIRMED';
+      });
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:#565959;padding:24px;text-align:center;">No ${currentOrderTab === 'RETURNED' ? 'return requests' : 'ordered items'} in this tab.</p>`;
+        return;
+      }
+      listEl.innerHTML = filtered.slice().reverse().map(o => {
+        const prod = cachedProducts.find(p => p.id === o.productId) || { name: `Product #${o.productId}`, category: 'Item' };
+        const st = (o.status || 'CONFIRMED').toUpperCase();
+        const isConfirmed = st === 'CONFIRMED';
+        const isCompletedReturn = st === 'RETURNED';
+        const badgeBg = isConfirmed ? '#dcfce7' : (isCompletedReturn ? '#fee2e2' : '#fef3c7');
+        const badgeColor = isConfirmed ? '#15803d' : (isCompletedReturn ? '#b91c1c' : '#b45309');
+
+        const nextBtnText = {
+          CONFIRMED: 'Return Item',
+          RETURN_REQUESTED: 'Simulate: Accept Return ▶',
+          RETURN_ACCEPTED: 'Simulate: Assign Pickup Agent ▶',
+          PICKUP_READY: 'Simulate: Complete Pickup & Refund ▶'
+        }[st];
+
+        const actionBtn = !isCompletedReturn
+          ? `<button class="btn-cart" style="padding:6px 14px;" onclick="advanceReturn(${o.id})">${nextBtnText}</button>`
+          : '';
+        const stepperHtml = !isConfirmed ? buildReturnStepper(st) : '';
+
+        return `
+        <div class="order-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:240px;">
+              <img src="${getProductUrl(prod)}" alt="${prod.name}" style="width:58px;height:58px;object-fit:contain;border:1px solid #eee;border-radius:6px;padding:4px;" />
+              <div>
+                <div style="font-weight:800;font-size:14px;">${prod.name} <span style="color:#565959;font-weight:500;">(Qty: ${o.quantity})</span></div>
+                <div style="font-size:12px;color:#565959;">Order #${o.id} • User ID: ${o.userId} • Total: <strong>₹${o.totalPrice.toLocaleString('en-IN')}</strong></div>
+                <div style="font-size:12px;color:#007185;font-weight:600;margin-top:2px;">🚚 ${o.destinationCity} ← ${o.assignedWarehouse} (${o.estimatedDeliveryDays}d SLA)</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:${badgeBg};color:${badgeColor};">
+                ${st.replace('_', ' ')}
+              </span>
+              ${actionBtn}
+            </div>
+          </div>
+          ${stepperHtml}
+        </div>`;
+      }).join('');
+    }
+
+    async function refreshOrders(scrollAndShow = false) {
+      const res = await fetch(`${API}/orders`);
+      cachedOrders = await res.json();
+      document.getElementById('orderCount').textContent = cachedOrders.length;
+      const box = document.getElementById('ordersSection');
+      if (scrollAndShow) {
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth' });
+      }
+      renderOrdersList();
+    }
+
+    function toggleOrders() {
+      const box = document.getElementById('ordersSection');
+      const willOpen = box.style.display !== 'block';
+      box.style.display = willOpen ? 'block' : 'none';
+      if (willOpen) refreshOrders(true);
+    }
+
+    loadAllProducts();
+  </script>
+</body>
+</html>
+    
